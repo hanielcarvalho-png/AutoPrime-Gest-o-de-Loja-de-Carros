@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AutoPrime | Gestão de Loja de Carros</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #fff;
+      --text: #1d2632;
+      --muted: #6d7886;
+      --brand: #172d49;
+      --accent: #d69b37;
+      --border: #e1e6eb;
+      --green: #16804a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, 'Segoe UI', Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      background: linear-gradient(120deg, #10243a, #243f5c);
+      color: #fff;
+      padding: 22px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: 0.3px;
+    }
+    header p {
+      margin: 6px 0 0;
+      color: #d7e1ec;
+    }
+    main {
+      max-width: 1200px;
+      margin: auto;
+      padding: 18px;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .card, .section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 3px 12px #13243a08;
+    }
+    .stat {
+      background: #f0f4f8;
+      border-radius: 11px;
+      padding: 13px;
+    }
+    .stat small {
+      display: block;
+      color: var(--muted);
+    }
+    .stat strong {
+      font-size: 21px;
+      display: block;
+      margin-top: 4px;
+    }
+    h2 {
+      font-size: 18px;
+      margin: 0 0 13px;
+    }
+    label {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 5px;
+    }
+    input, select, button {
+      font: inherit;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px;
+      background: #fff;
+      color: var(--text);
+      width: 100%;
+    }
+    button {
+      background: var(--brand);
+      color: #fff;
+      border: 0;
+      font-weight: 650;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    button:hover { background: #1f3d5e; }
+    button.alt {
+      background: #edf1f5;
+      color: #243447;
+    }
+    button.alt:hover { background: #dce3ea; }
+    button.warn {
+      background: #b43b40;
+    }
+    button.warn:hover { background: #9e2e33; }
+    .form {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      align-items: end;
+    }
+    .span2 { grid-column: span 2; }
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .toolbar button {
+      width: auto;
+    }
+    .tablewrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 700px;
+    }
+    th, td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      font-size: 14px;
+    }
+    th {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .pill {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 20px;
+      background: #eaf4ee;
+      color: #176c43;
+      font-size: 12px;
+    }
+    .pill.sold {
+      background: #fcebec;
+      color: #9b3236;
+    }
+    .note {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .empty {
+      text-align: center;
+      padding: 22px;
+      color: var(--muted);
+    }
+    @media (max-width: 760px) {
+      .cards { grid-template-columns: repeat(2, 1fr); }
+      .form { grid-template-columns: repeat(2, 1fr); }
+      .span2 { grid-column: 1 / -1; }
+      header h1 { font-size: 21px; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <h1>🚘 AutoPrime — Gestão de Veículos</h1>
+  <p>Controle de estoque, vendas e resultados da sua loja.</p>
+</header>
+<main>
+  <!-- Estatísticas -->
+  <div class="cards">
+    <div class="stat"><small>Veículos no estoque</small><strong id="stockCount">0</strong></div>
+    <div class="stat"><small>Valor do estoque</small><strong id="stockValue">R$ 0,00</strong></div>
+    <div class="stat"><small>Veículos vendidos</small><strong id="soldCount">0</strong></div>
+    <div class="stat"><small>Lucro total realizado</small><strong id="profit">R$ 0,00</strong></div>
+  </div>
+
+  <!-- Formulário de cadastro -->
+  <section class="section">
+    <h2>Adicionar veículo ao estoque</h2>
+    <div class="form">
+      <div><label>Marca</label><input id="brand" placeholder="Ex.: Chevrolet"></div>
+      <div><label>Modelo</label><input id="model" placeholder="Ex.: Onix LT"></div>
+      <div><label>Ano</label><input id="year" type="number" min="1900" max="2100" placeholder="2022"></div>
+      <div><label>KM</label><input id="km" type="number" min="0" placeholder="50000"></div>
+      <div><label>Preço de compra (R$)</label><input id="buy" type="number" min="0" step="0.01" placeholder="0,00"></div>
+      <div><label>Preço anunciado (R$)</label><input id="asking" type="number" min="0" step="0.01" placeholder="0,00"></div>
+      <div><label>Cor</label><input id="color" placeholder="Cor"></div>
+      <div><label>Placa (opcional)</label><input id="plate" placeholder="ABC1D23"></div>
+      <div class="span2"><label>Observações</label><input id="notes" placeholder="Opcionais, estado, etc."></div>
+      <div><button onclick="addCar()">Cadastrar no estoque</button></div>
+    </div>
+  </section>
+
+  <!-- Estoque de veículos -->
+  <section class="section">
+    <h2>Estoque de veículos</h2>
+    <div class="toolbar">
+      <button class="alt" onclick="exportCSV()">Exportar CSV</button>
+      <button class="alt" onclick="clearData()">Apagar dados</button>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Veículo</th><th>Ano</th><th>KM</th><th>Cor</th><th>Compra</th>
+            <th>Anunciado</th><th>Placa</th><th>Status</th><th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="carsTable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Registrar venda -->
+  <section class="section">
+    <h2>Registrar venda de veículo</h2>
+    <div class="form">
+      <div class="span2">
+        <label>Veículo do estoque</label>
+        <select id="sellCar"><option value="">Selecione...</option></select>
+      </div>
+      <div><label>Preço final de venda (R$)</label><input id="salePrice" type="number" min="0" step="0.01" placeholder="0,00"></div>
+      <div><label>Despesas extras (R$)</label><input id="extras" type="number" min="0" step="0.01" value="0"></div>
+      <div><label>Data da venda</label><input id="saleDate" type="date"></div>
+      <div><button onclick="sellCar()">Concluir venda</button></div>
+    </div>
+    <p class="note">Lucro estimado = preço final − compra − despesas extras (sem considerar outros impostos/custos não cadastrados).</p>
+  </section>
+
+  <!-- Histórico de vendas -->
+  <section class="section">
+    <h2>Histórico de vendas</h2>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr><th>Data</th><th>Veículo</th><th>Compra</th><th>Venda</th><th>Extras</th><th>Lucro</th></tr>
+        </thead>
+        <tbody id="salesTable"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+  // ---------- utilidades ----------
+  const fmt = n => Number(n || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const esc = v => String(v || '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+  // ---------- estado ----------
+  let cars = JSON.parse(localStorage.getItem('autoprimeCars') || '[]');
+  let sales = JSON.parse(localStorage.getItem('autoprimeSales') || '[]');
+
+  // data de hoje como valor padrão
+  document.getElementById('saleDate').value = new Date().toISOString().slice(0, 10);
+
+  // ---------- persistência ----------
+  function save() {
+    localStorage.setItem('autoprimeCars', JSON.stringify(cars));
+    localStorage.setItem('autoprimeSales', JSON.stringify(sales));
+    render();
+  }
+
+  // ---------- CRUD ----------
+  function addCar() {
+    const brand = document.getElementById('brand').value.trim();
+    const model = document.getElementById('model').value.trim();
+    const year = Number(document.getElementById('year').value);
+    const km = Number(document.getElementById('km').value || 0);
+    const buy = Number(document.getElementById('buy').value);
+    const asking = Number(document.getElementById('asking').value || 0);
+    const color = document.getElementById('color').value.trim();
+    const plate = document.getElementById('plate').value.trim();
+    const notes = document.getElementById('notes').value.trim();
+
+    if (!brand || !model || !year || buy < 0 || !Number.isFinite(buy)) {
+      alert('Preencha marca, modelo, ano e preço de compra.');
+      return;
+    }
+
+    const car = {
+      id: Date.now(),
+      brand, model, year, km, buy, asking, color, plate, notes,
+      status: 'Estoque'
+    };
+
+    cars.unshift(car);
+
+    // limpar campos
+    ['brand', 'model', 'year', 'km', 'buy', 'asking', 'color', 'plate', 'notes'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+
+    save();
+  }
+
+  function sellCar() {
+    const id = Number(document.getElementById('sellCar').value);
+    const price = Number(document.getElementById('salePrice').value);
+    const extras = Number(document.getElementById('extras').value || 0);
+    const date = document.getElementById('saleDate').value;
+
+    const car = cars.find(x => x.id === id);
+    if (!car) { alert('Selecione um veículo.'); return; }
+    if (!price || price <= 0) { alert('Informe o valor de venda.'); return; }
+
+    car.status = 'Vendido';
+
+    sales.unshift({
+      id: Date.now(),
+      carId: car.id,
+      vehicle: `${car.brand} ${car.model} ${car.year}`,
+      brand: car.brand,
+      model: car.model,
+      year: car.year,
+      buy: car.buy,
+      price,
+      extras,
+      profit: price - car.buy - extras,
+      date
+    });
+
+    document.getElementById('salePrice').value = '';
+    document.getElementById('extras').value = '0';
+
+    save();
+  }
+
+  function removeCar(id) {
+    if (confirm('Excluir este veículo do sistema?')) {
+      cars = cars.filter(c => c.id !== id);
+      save();
+    }
+  }
+
+  // ---------- renderização ----------
+  function render() {
+    const active = cars.filter(c => c.status === 'Estoque');
+    const stockVal = active.reduce((s, c) => s + c.buy, 0);
+    const totalProfit = sales.reduce((s, v) => s + v.profit, 0);
+
+    document.getElementById('stockCount').textContent = active.length;
+    document.getElementById('stockValue').textContent = fmt(stockVal);
+    document.getElementById('soldCount').textContent = sales.length;
+    document.getElementById('profit').textContent = fmt(totalProfit);
+
+    // tabela de carros
+    const carsTbody = document.getElementById('carsTable');
+    carsTbody.innerHTML = '';
+    if (!cars.length) {
+      carsTbody.innerHTML = '<tr><td colspan="9" class="empty">Nenhum veículo cadastrado.</td></tr>';
+    }
+    cars.forEach(c => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><b>${esc(c.brand)} ${esc(c.model)}</b></td>
+        <td>${c.year}</td>
+        <td>${Number(c.km || 0).toLocaleString('pt-BR')} km</td>
+        <td>${esc(c.color || '-')}</td>
+        <td>${fmt(c.buy)}</td>
+        <td>${fmt(c.asking)}</td>
+        <td>${esc(c.plate || '-')}</td>
+        <td><span class="pill ${c.status === 'Vendido' ? 'sold' : ''}">${c.status}</span></td>
+        <td>${c.status === 'Estoque' ? `<button class="alt" onclick="removeCar(${c.id})" style="padding:6px;width:auto">Excluir</button>` : '—'}</td>
+      `;
+      carsTbody.appendChild(tr);
+    });
+
+    // select de venda (apenas veículos no estoque)
+    const sel = document.getElementById('sellCar');
+    const currentSel = sel.value;
+    sel.innerHTML = '<option value="">Selecione...</option>';
+    active.forEach(c => {
+      const op = document.createElement('option');
+      op.value = c.id;
+      op.textContent = `${c.brand} ${c.model} ${c.year} — ${fmt(c.asking)}`;
+      sel.appendChild(op);
+    });
+    if (active.some(c => String(c.id) === currentSel)) sel.value = currentSel;
+
+    // tabela de vendas
+    const salesTbody = document.getElementById('salesTable');
+    salesTbody.innerHTML = '';
+    if (!sales.length) {
+      salesTbody.innerHTML = '<tr><td colspan="6" class="empty">Nenhuma venda registrada ainda.</td></tr>';
+    }
+    sales.forEach(s => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${esc(s.date)}</td>
+        <td>${esc(s.vehicle)}</td>
+        <td>${fmt(s.buy)}</td>
+        <td>${fmt(s.price)}</td>
+        <td>${fmt(s.extras)}</td>
+        <td><b>${fmt(s.profit)}</b></td>
+      `;
+      salesTbody.appendChild(tr);
+    });
+  }
+
+  // ---------- exportação CSV ----------
+  function exportCSV() {
+    const data = [
+      ['Veículo', 'Ano', 'KM', 'Cor', 'Compra', 'Anunciado', 'Placa', 'Status'],
+      ...cars.map(c => [c.brand + ' ' + c.model, c.year, c.km, c.color, c.buy, c.asking, c.plate, c.status])
+    ];
+    const csv = data.map(row =>
+      row.map(v => `"${String(v ?? '').replaceAll('"', '""')}"`).join(';')
+    ).join('\n');
+
+    const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'estoque_loja_carros.csv';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  // ---------- limpar dados ----------
+  function clearData() {
+    if (confirm('Apagar todos os veículos e vendas salvos? Não dá para desfazer.')) {
+      cars = [];
+      sales = [];
+      save();
+    }
+  }
+
+  // ---------- inicialização ----------
+  render();
+</script>
+</body>
+</html>
